@@ -1,57 +1,122 @@
 name: Directory link health
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show the planned changes without saving history or touching issues
+        type: boolean
+        default: false
   schedule:
     # At 06:00 on Monday: https://crontab.guru/#0_6_*_*_1
     - cron: "0 6 * * 1"
 
+# Runs must not overlap, because each one builds on the history of the last.
+concurrency:
+  group: link-health
+
+env:
+  # Open an issue for a link once it has failed every check for this many days...
+  THRESHOLD_DAYS: 180
+  # ...and at least this many times, in case the workflow was paused for a while.
+  MIN_FAILED_CHECKS: 12
+  DATA_BRANCH: link-health-data
+
 jobs:
   lychee:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Naming bash explicitly turns on pipefail
+        shell: bash
     permissions:
-      contents: read
+      contents: write
       issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
     steps:
       - uses: actions/checkout@v6
 
-      # Cache to reduce stress/rate-limits and speed up runs
-      - name: Restore lychee cache
-        uses: actions/cache@v5
-        with:
-          path: .lycheecache
-          key: cache-lychee-${{ github.sha }}
-          restore-keys: cache-lychee-
+      - name: Test link health script
+        run: python3 -m unittest discover -s .github/scripts
 
+      # No cache: a reused result could hide a failure and reset a link's streak.
+      # 403 and 429 are listed as errors here, but link_health.py treats them as
+      # unknown: sites often block checkers, so they prove nothing either way.
       - name: Lychee broken link checker
         id: lychee
         uses: lycheeverse/lychee-action@v2
-        # env:
-          # GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
         with:
           fail: false
           jobSummary: true
           args: >
             --verbose
             --no-progress
-            --cache
-            --max-cache-age 7d
             --max-concurrency 8
             --timeout 20
             --max-retries 4
             --retry-wait-time 2
             --max-redirects 10
-            --accept '200..=299,403,429'
+            --accept '200..=299'
             README.md
 
-      - name: Get current date
-        id: date
-        run: echo "NOW=$(date +'%d-%m-%Y')" >> $GITHUB_OUTPUT
+      # 0 means all links passed and 2 means some failed. Anything else means
+      # lychee itself had a problem, so the report can't be trusted.
+      - name: Stop if lychee did not complete
+        if: steps.lychee.outputs.exit_code != 0 && steps.lychee.outputs.exit_code != 2
+        env:
+          EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          echo "::error::lychee exited with code $EXIT_CODE"
+          exit 1
 
-      - name: Create issue when fail
-        if: steps.lychee.outputs.exit_code != 0
-        uses: peter-evans/create-issue-from-file@v6
-        with:
-          title: Automated Link Checker Report for ${{ steps.date.outputs.NOW }}
-          content-filepath: ./lychee/out.md
-          labels: report, automated issue
+      - name: Update failure history
+        run: |
+          data="$RUNNER_TEMP/link-health-data"
+          echo "HISTORY=$data/history.json" >> "$GITHUB_ENV"
+
+          # Exit code 2 means the branch does not exist yet
+          status=0
+          git ls-remote --exit-code --heads origin "$DATA_BRANCH" || status=$?
+          if [ "$status" -eq 0 ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add -B "$DATA_BRANCH" "$data" FETCH_HEAD
+          elif [ "$status" -eq 2 ]; then
+            git worktree add --orphan -b "$DATA_BRANCH" "$data"
+          else
+            exit "$status"
+          fi
+
+          if [ ! -f "$data/history.json" ]; then
+            python3 .github/scripts/link_health.py seed --history "$data/history.json"
+          fi
+          python3 .github/scripts/link_health.py update \
+            --history "$data/history.json" --report lychee/out.md
+
+      - name: Save failure history
+        if: env.DRY_RUN != 'true'
+        run: |
+          cd "$(dirname "$HISTORY")"
+          git add history.json
+          if git diff --cached --quiet; then
+            echo "History is unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update link failure history"
+          git push origin "HEAD:refs/heads/$DATA_BRANCH"
+
+      - name: Update issues
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          args=(--history "$HISTORY" --run-url "$RUN_URL")
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 .github/scripts/link_health.py sync-issues "${args[@]}" --dry-run \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 .github/scripts/link_health.py sync-issues "${args[@]}"
+          fi
