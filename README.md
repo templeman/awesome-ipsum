@@ -126,10 +126,10 @@ Inspired by the [awesome](https://github.com/sindresorhus/awesome) list thing.
 - [Bro Ipsum](https://www.broipsum.com/) - One copy to Bro them all.
 - [Business Ipsum](https://randommer.io/business-lorem-ipsum-text) - Business Lorem Ipsum.
 - [Fyre Ipsum](https://fyreipsum.com/) - Sourced from the Fyre Festival pitch deck (with a little Magnises thrown in).
-- [Gothic Ipsum](http://gothicipsum.com) - A dreadful Lorem Ipsum generator.
+- [Gothic Ipsum](https://gothicipsum.com) - A dreadful Lorem Ipsum generator.
 - [Ipsum Generator](https://ipsum.ecxol.net/) - Offers option to pepper original lorem ipsum with different flavoring. `lang-French` `Polysource`
 - [Mattress Ipsum](https://craig1123.github.io/mattress-ipsum/) - The most comfortable Lorem Ipsum Generator. Snuggle in! `GitHub` `NPM`
-- [Metaphorpsum](http://metaphorpsum.com/) - A wise– if perhaps slightly pedantic– generator of metaphor. `GitHub` `API`
+- [Metaphorpsum](https://metaphorpsum.com/) - A wise– if perhaps slightly pedantic– generator of metaphor. `GitHub` `API`
 - [Modernipsum](http://www.modernipsum.com/) - An artier lorem ipsum generator.
 - [Monocle Ipsum](http://www.monocleipsum.com/) `GitHub`
 - [Office Ipsum](http://officeipsum.com/) - Let's crank out some copy.
