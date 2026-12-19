@@ -1,0 +1,35 @@
+{
+  "last_checked": "2026-12-19",
+  "links": {
+    "http://www.i-r-genius.com/lipsum.html": {
+      "first_failed": "2026-02-20",
+      "last_failed": "2026-12-19",
+      "failed_checks": 44,
+      "last_error": "[404] Rejected status code: 404 Not Found"
+    },
+    "http://www.modernipsum.com/": {
+      "first_failed": "2026-10-26",
+      "last_failed": "2026-12-19",
+      "failed_checks": 9,
+      "last_error": "[500] Rejected status code: 500 Internal Server Error"
+    },
+    "https://apps.apple.com/ca/app/littleipsum/id405772121": {
+      "first_failed": "2026-10-05",
+      "last_failed": "2026-12-19",
+      "failed_checks": 12,
+      "last_error": "[404] Rejected status code: 404 Not Found"
+    },
+    "https://www.broipsum.com/": {
+      "first_failed": "2026-12-07",
+      "last_failed": "2026-12-19",
+      "failed_checks": 3,
+      "last_error": "[ERROR] Connection failed. Check network connectivity and firewall settings"
+    },
+    "https://www.quentinjamesdesign.co.uk/lancashire-ipsum/": {
+      "first_failed": "2026-02-20",
+      "last_failed": "2026-12-19",
+      "failed_checks": 44,
+      "last_error": "[ERROR] SSL certificate not trusted. Use --insecure if site is trusted"
+    }
+  }
+}
