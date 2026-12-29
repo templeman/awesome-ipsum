@@ -69,6 +69,7 @@ Inspired by the [awesome](https://github.com/sindresorhus/awesome) list thing.
 - [Birolipsum](https://izmcm.github.io/birolipsum/) - Featuring the 38th President of Brazil, Jair Bolsonaro. `lang-Portuguese`
 - [Bob Ross Lipsum](https://www.bobrosslipsum.com/) - A happy little lorem ipsum generator. `HTML`
 - [Busey Ipsum](http://www.buseyipsum.com/) - Featuring Gary Busey.
+- [Chiquito Ipsum](https://erseco.github.io/chiquitoipsum/) - Generate placeholder text with catchphrases from Spanish comedian Chiquito de la Calzada. `GitHub` `lang-Spanish`
 - [Chuck Norris Facts](http://vincentloy.github.io/chuck_facts_ipsum/) - Chuck Norris does not sleep. He waits. `GitHub`
 - [Mussum Ipsum](https://mussumipsum.com/) - Featuring the [Brazilian actor and musician](https://en.wikipedia.org/wiki/Mussum). `lang-Portuguese`
 - [Neil deGrasse Tyson Ipsum](https://www.neilipsum.pw/) - No one is dumb who is curious.
